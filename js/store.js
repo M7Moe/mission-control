@@ -54,12 +54,24 @@ export const all = (coll) => [...cache[coll].values()];
 export const get = (coll, id) => cache[coll].get(id) || null;
 export const where = (coll, pred) => all(coll).filter(pred);
 
+// Track in-flight writes so callers (dev tools, import) can wait before reloading.
+const inflight = new Set();
+function track(p) {
+  inflight.add(p);
+  p.finally(() => inflight.delete(p));
+  return p;
+}
+/** Resolves when every write issued so far has been committed to IndexedDB. */
+export async function flush() {
+  while (inflight.size) await Promise.allSettled([...inflight]);
+}
+
 export function put(coll, rec) {
   if (!rec.id) throw new Error('record needs id');
   if (!rec.createdAt) rec.createdAt = Date.now();
   cache[coll].set(rec.id, rec);
   notify();
-  db.put(coll, rec).catch((e) => console.error('persist failed', coll, e));
+  track(db.put(coll, rec).catch((e) => console.error('persist failed', coll, e)));
   return rec;
 }
 
@@ -69,7 +81,7 @@ export function putMany(coll, recs) {
     cache[coll].set(rec.id, rec);
   }
   notify();
-  return db.putMany(coll, recs).catch((e) => console.error('persist failed', coll, e));
+  return track(db.putMany(coll, recs).catch((e) => console.error('persist failed', coll, e)));
 }
 
 export function update(coll, id, patch) {
@@ -81,7 +93,7 @@ export function update(coll, id, patch) {
 export function remove(coll, id) {
   cache[coll].delete(id);
   notify();
-  db.remove(coll, id).catch((e) => console.error('remove failed', coll, e));
+  track(db.remove(coll, id).catch((e) => console.error('remove failed', coll, e)));
 }
 
 export function setting(key) {

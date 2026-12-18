@@ -187,6 +187,11 @@ export function setUnlockAll(on) {
 
 export const dev = {
   async seed(name = 'demo') {
+    const r = await this._seed(name);
+    await store.flush(); // writes must land before the caller reloads the page
+    return r;
+  },
+  async _seed(name) {
     await wipe();
     if (name === 'demo') return simulateHistory(45);
     if (name === 'long') return simulateHistory(90);
