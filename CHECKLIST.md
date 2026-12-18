@@ -66,7 +66,7 @@ Status: ✅ done · 🟡 partial · ❌ not done. "Verified" means it was exerci
 | No login/backend/analytics/external calls | ✅ | |
 | No guilt: no XP loss, no red FAILED, missed = calm grey | ✅ | Overdue tasks are amber, relapses are grey |
 | No nagging modals / fake urgency | ✅ | Only toasts. The chapter prompt is a card, not a modal |
-| Fast: first paint < 1s, 60fps, prefers-reduced-motion | 🟡 | Inline splash, small modules, transform/opacity-only animation, reduced motion handled. Not measured on a real iPhone |
+| Fast: first paint < 1s, 60fps, prefers-reduced-motion | 🟡 | Measured on the live site in desktop Chrome with mobile emulation. Repeat launch (from the SW cache, which is how a home-screen app opens): **FCP 24 ms, interactive in ~0.45 s**. The very first visit over the network: FCP ~2.3 s. Animation is transform/opacity only and reduced motion is handled. Not measured on a physical iPhone |
 
 ## How it was verified
 - `npm test`: 33 unit tests, all passing (engine, parser, quests, dates across 5 time zones and DST).
