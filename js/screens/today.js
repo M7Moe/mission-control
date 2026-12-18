@@ -10,7 +10,7 @@ import * as store from '../store.js';
 import * as actions from '../actions.js';
 import { today, now } from '../clock.js';
 import { prettyDay, diffDays, WEEKDAY_LABEL, MONTH_LABEL, parseDay, weekday } from '../core/dates.js';
-import { chapterNumber } from '../core/chapters.js';
+import { chapterNumber, seasonTier } from '../core/chapters.js';
 import { nextUnlock, FEATURES } from '../core/unlocks.js';
 import { totalXpForLevel, levelTitle } from '../core/xp.js';
 import { go } from '../router.js';
@@ -37,6 +37,12 @@ function hud() {
         h('div.label', `${WEEKDAY_LABEL[weekday(day)]} · ${d} ${MONTH_LABEL[m - 1]} · Chapter ${chapter}`),
         h('h1.hud-title.display', `${greeting()}, ${store.setting('callsign') || 'Pilot'}`),
         h('div.hud-season', icon('sparkle'), h('span', season.name)),
+        sel.has('seasons')
+          ? (() => {
+              const t = seasonTier(sel.seasonXp());
+              return h('div.season-track', h('span.num', `Tier ${t.tier}`), bar(t.into / t.need, { color: 'var(--accent)' }), h('span.num', `${t.into}/${t.need}`));
+            })()
+          : null,
       ),
       progressRing({ size: 76, stroke: 5, pct, color: 'var(--good)', label: h('div.hud-ring-label', h('b.num', `${doneCount}/${due.length}`), h('small', 'habits')) }),
     ),

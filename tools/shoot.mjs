@@ -10,7 +10,7 @@ import { resolve, join } from 'node:path';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = Object.fromEntries(process.argv.slice(2).join(' ').split('--').filter(Boolean).map((s) => { const [k, ...v] = s.trim().split(' '); return [k, v.join(' ') || true]; }));
-const PORT = 5199;
+const PORT = Number(args.port) || 5200 + Math.floor(Math.random() * 700);
 const ALL = ['today', 'habits', 'tasks', 'quit', 'focus', 'character', 'review', 'journal', 'goals', 'hall', 'inventory', 'settings'];
 const routes = args.routes ? String(args.routes).split(',') : ALL;
 const seed = args.seed || 'demo';

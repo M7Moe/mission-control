@@ -14,6 +14,7 @@ export const ROUTES = [
   { name: 'goals', title: 'Goals', icon: 'goals', feature: 'goals', load: () => import('./screens/goals.js'), nav: true },
   { name: 'hall', title: 'Hall of Fame', icon: 'trophy', feature: 'habits', load: () => import('./screens/halloffame.js'), nav: true },
   { name: 'inventory', title: 'Inventory', icon: 'loot', feature: 'loot', load: () => import('./screens/inventory.js'), nav: true },
+  { name: 'achievements', title: 'Commendations', icon: 'star', feature: 'achievements', load: () => import('./screens/achievements.js'), nav: true },
   { name: 'settings', title: 'Settings', icon: 'settings', feature: 'today', load: () => import('./screens/settings.js'), nav: true },
   { name: 'habit', title: 'Habit', icon: 'habits', feature: 'habits', load: () => import('./screens/habit-detail.js'), nav: false },
   { name: 'urge', title: 'Urge Surf', icon: 'wave', feature: 'quit', load: () => import('./screens/urge.js'), nav: false },

@@ -13,6 +13,7 @@ import { parseQuickAdd } from './core/parser.js';
 import { diffDays, weekStart, dayKey } from './core/dates.js';
 import { uid } from './core/rng.js';
 import { seasonFor } from './core/chapters.js';
+import { ACHIEVEMENTS, newlyEarned } from './core/achievements.js';
 
 // ---------------- XP ----------------
 /**
@@ -292,7 +293,47 @@ let inAfter = false;
 function afterAction() {
   if (inAfter) return;
   inAfter = true;
-  try { checkQuests(); } finally { inAfter = false; }
+  try {
+    checkQuests();
+    checkAchievements();
+  } finally {
+    inAfter = false;
+  }
+}
+
+// ---------------- Achievements ----------------
+export function achievementSnapshot() {
+  const all = [...sel.habits('active'), ...sel.habits('graduated'), ...sel.habits('archived')];
+  const evs = all.map((h) => sel.habitEval(h.id)).filter(Boolean);
+  const quits = store.all('quitHabits');
+  const statXp = sel.statXp();
+  return {
+    habitChecks: store.all('habitLogs').length,
+    bestStreak: Math.max(0, ...evs.map((e) => (e.unit === 'day' ? e.best : 0))),
+    shieldsUsed: evs.reduce((s, e) => s + e.shieldsUsed, 0),
+    comebacks: store.all('quests').filter((q) => q.welcomeBack?.claimed).length,
+    graduated: sel.habits('graduated').length,
+    bossesDefeated: store.all('tasks').filter((t) => t.boss?.defeatedTs).length,
+    urgesRidden: store.all('urgeLogs').filter((u) => u.rodeOut).length,
+    bestCleanDays: Math.max(0, ...quits.map((q) => Math.floor((sel.quitEval(q.id)?.best || 0) / 864e5))),
+    focusMinutes: store.all('focusSessions').reduce((s, f) => s + (f.completed ? f.minutes : 0), 0),
+    chaptersReviewed: store.all('chapters').filter((c) => c.reviewedTs).length,
+    level: sel.level().level,
+    minStatXp: Math.min(...Object.values(statXp)),
+  };
+}
+
+export function checkAchievements({ quiet = false } = {}) {
+  if (!sel.has('achievements')) return [];
+  const fresh = newlyEarned(achievementSnapshot(), store.all('achievements').map((a) => a.id));
+  if (!fresh.length) return [];
+  store.putMany('achievements', fresh.map((id) => ({ id, ts: now(), day: today() })));
+  // never spam: a retroactive batch (e.g. right after the module unlocks) shows one summary toast
+  if (!quiet) {
+    if (fresh.length <= 2) fresh.forEach((id) => emit('achievement', { achievement: ACHIEVEMENTS.find((a) => a.id === id) }));
+    else emit('achievement', { batch: fresh.length });
+  }
+  return fresh;
 }
 
 // ---------------- Day rollover (boot, focus, midnight) ----------------
@@ -328,6 +369,7 @@ export function rollover() {
   if (!store.get('seasons', s.id)) store.put('seasons', { id: s.id, name: s.name, accent: s.accent, startDay: day });
 
   checkQuests();
+  checkAchievements();
 }
 
 /** Has this week's Chapter review been done? The review is due from the 2nd week onward. */

@@ -175,3 +175,20 @@
 .hof-trophy { width: 72px; height: 72px; margin: 0 auto var(--s-3); border-radius: 22px; display: grid; place-items: center; color: var(--xp); background: color-mix(in srgb, var(--xp) 10%, transparent); border: 1px solid color-mix(in srgb, var(--xp) 35%, transparent); }
 .hof-trophy svg { width: 36px; height: 36px; }
 .hof-next { display: flex; align-items: center; gap: var(--s-3); text-decoration: none; color: inherit; font-size: 14px; }
+
+/* ===== Commendations ===== */
+.ach-grid { display: grid; grid-template-columns: 1fr; gap: var(--s-3); }
+@media (min-width: 700px) { .ach-grid { grid-template-columns: 1fr 1fr; } }
+.ach { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-3) var(--s-4); opacity: 0.72; }
+.ach.earned { opacity: 1; border-color: color-mix(in srgb, var(--xp) 40%, transparent); background: linear-gradient(90deg, color-mix(in srgb, var(--xp) 10%, transparent), var(--panel) 60%); }
+.ach-medal { width: 52px; height: 52px; flex: none; display: grid; place-items: center; font-family: var(--font-display); font-weight: 900; font-size: 20px; color: var(--text-2); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: rgba(255,255,255,.05); }
+.ach.earned .ach-medal { color: #04050a; background: linear-gradient(135deg, var(--xp), #ff9b5c); filter: drop-shadow(0 0 10px color-mix(in srgb, var(--xp) 60%, transparent)); }
+.ach-title { font-weight: 700; }
+.ach-desc { font-size: 13px; color: var(--text-1); }
+.ach-when { font-size: 12px; color: var(--xp); margin-top: 4px; }
+.ach-prog { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 11px; color: var(--text-2); }
+.ach-prog .bar { flex: 1; height: 4px; }
+
+/* ===== Season track (L10) ===== */
+.season-track { display: flex; align-items: center; gap: var(--s-2); margin-top: 6px; font-size: 11px; color: var(--text-2); }
+.season-track .bar { flex: 1; height: 4px; max-width: 160px; }

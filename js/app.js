@@ -235,6 +235,11 @@ function wireEffects() {
   on('relapse', () => toast('Counter reset. Your best run and every clean day still count. Start the next run now.', { icon: '↻', color: 'var(--text-1)', ms: 4500 }));
   on('toast', (p) => toast(p.text, p));
   on('rerender', scheduleRender);
+  on('achievement', ({ achievement, batch }) => {
+    sfx.chime();
+    if (batch) toast(h('span', h('b', `${batch} commendations earned`), ' for what you have already done.'), { icon: '✪', color: 'var(--xp)', ms: 5000, action: { label: 'View', fn: () => go('achievements') } });
+    else toast(h('span', h('b', 'Commendation: '), achievement.title, h('span.muted', ` · ${achievement.desc}`)), { icon: achievement.icon, color: 'var(--xp)', ms: 5000 });
+  });
 }
 
 
